@@ -1,0 +1,38 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Gradle itself runs on 21 (installed last, so it is JAVA_HOME); javac 25 is the toolchain build.gradle asks for.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        working-directory: mod
+        run: |
+          chmod +x gradlew
+          ./gradlew build --stacktrace \
+            -Dorg.gradle.java.installations.paths="$JAVA_HOME_21_X64,$JAVA_HOME_25_X64" \
+            -Dorg.gradle.java.installations.auto-download=false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurender
+          path: |
+            mod/build/libs/aurender-*.jar
+            !mod/build/libs/*-sources.jar
+          if-no-files-found: error

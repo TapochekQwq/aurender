@@ -166,6 +166,11 @@ final class Recorder {
     }
 
     /** The connection ended: finish any recording, let running saves finish, then delete the spool and the store. */
+    static void stop() {
+        stop(null);
+    }
+
+    /** Same, but a connection other than the one being listened to closing is ignored. */
     static void stop(NetworkManager closing) {
         Recorder r = active;
         if (r == null || (closing != null && r.connection != null && r.connection != closing)) {

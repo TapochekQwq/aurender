@@ -57,6 +57,8 @@ final class Recorder {
     private static final long SEGMENT_NS = 5_000_000_000L;
 
     static volatile Recorder active;
+    /** The connection this recorder is listening to, so a different connection closing does not stop it. */
+    private NetworkManager connection;
 
     // one clock pair, so the clock time of any recorded instant is known; the sound is stamped on the same t0
     private final long t0 = System.nanoTime();
@@ -155,6 +157,7 @@ final class Recorder {
                     .addBefore("packet_handler", "aurender_tap", new PacketTap());
             Determinism.seed = r.seed;
             Determinism.active = true;
+            r.connection = nm;
             active = r;
             AurenderMod.LOG.info("Aurender is listening (not recording). Press the start key to record.");
         } catch (Exception e) {
@@ -163,12 +166,12 @@ final class Recorder {
     }
 
     /** The connection ended: finish any recording, let running saves finish, then delete the spool and the store. */
-    static void stop() {
+    static void stop(NetworkManager closing) {
         Recorder r = active;
-        active = null;
-        if (r == null) {
-            return;
+        if (r == null || (closing != null && r.connection != null && r.connection != closing)) {
+            return; // an old or unrelated connection closed (a server switch, a list ping), ours is still running
         }
+        active = null;
         // the disconnect comes on the network thread; a save started on the client thread is either in the list
         // below or refused
         synchronized (r) {
@@ -223,6 +226,11 @@ final class Recorder {
         }
         Recorder r = active;
         Minecraft mc = Minecraft.getMinecraft();
+        if (r == null && mc.theWorld != null && mc.thePlayer != null && mc.getNetHandler() != null) {
+            // in a world but the listener is missing (the login hook missed it): start it now
+            start(mc.getNetHandler().getNetworkManager());
+            r = active;
+        }
         if (r == null || mc.theWorld == null || mc.thePlayer == null) {
             chat("Join a world first, then press the start key.");
         } else if (r.current != null) {

@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class NetworkManagerMixin {
     @Inject(method = "channelInactive", at = @At("HEAD"))
     private void aurender$disconnected(ChannelHandlerContext context, CallbackInfo ci) {
-        AurenderMod.onDisconnect();
+        AurenderMod.onDisconnect((NetworkManager) (Object) this);
     }
 }

@@ -182,9 +182,9 @@ public final class AurenderMod implements ClientModInitializer {
         return t >= 0 ? t : net.minecraft.client.Minecraft.getSystemTime();
     }
 
-    public static void onDisconnect() {
+    public static void onDisconnect(NetworkManager manager) {
         try {
-            Recorder.stop();
+            Recorder.stop(manager);
         } catch (Throwable t) {
             problem("onDisconnect", t);
         }

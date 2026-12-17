@@ -24,8 +24,14 @@ Status: early and in active development. It works, but things will change.
   - **Recordings** and **Replays:** your files, newest first. Click one to see its details, double-click (or press
     Open) to watch, render, rename or delete it.
 
-Planned: a save-replay key that keeps the last ~20 seconds (like OBS's replay buffer) and grabs OBS's audio with
-it, and a simpler render screen with a frame-accurate trim.
+- **Replays:** turn on **Replay buffer** in the settings and press the save-replay key (default **Page Up**) in a
+  world to keep the last stretch of play (20 s by default, change it with Replay length) as a replay, like OBS's
+  replay buffer. A sound tells you it was saved. The sound of the game, Discord, your mic and your PC is recorded
+  with it (PipeWire, Linux), so the replay has its audio.
+- **Frame-accurate trim:** in the viewer, **I** and **O** set the in and out point, **,** and **.** step one output
+  frame back or forward, **X** clears the trim and **L** loops it. Out points land on the end of the frame on
+  screen, so the first and last frame of the video are exactly the frames you stopped on. The trim is saved next to
+  the recording and used by Render.
 
 ## Requirements
 
@@ -52,7 +58,7 @@ Recordings and videos are kept in the game folder:
 aurender/
   recordings/files/    your recordings (.sfr)
   recordings/videos/   videos rendered from them
-  replays/files/       short replays (from the upcoming save-replay key)
+  replays/files/       short replays (from the save-replay key)
   replays/videos/      videos rendered from them
   logs/                a log per recording and per render
 ```

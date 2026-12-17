@@ -2,6 +2,7 @@ name: Build
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -11,7 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Gradle itself runs on 21 (installed last, so it is JAVA_HOME); javac 25 is the toolchain build.gradle asks for.
+      # Gradle runs on 21 (JAVA_HOME); build.gradle also asks for a JDK 25 toolchain to compile
+      # (OneConfig's game jars are Java 25 class files). setup-java exports JAVA_HOME_25_X64 for it.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,14 +27,19 @@ jobs:
         working-directory: mod
         run: |
           chmod +x gradlew
-          ./gradlew build --stacktrace \
-            -Dorg.gradle.java.installations.paths="$JAVA_HOME_21_X64,$JAVA_HOME_25_X64" \
-            -Dorg.gradle.java.installations.auto-download=false
+          ./gradlew build --no-daemon --stacktrace \
+            -Porg.gradle.java.installations.fromEnv=JAVA_HOME_25_X64 \
+            -Porg.gradle.java.installations.auto-download=false
+
+      - name: Pick the mod jar
+        run: |
+          mkdir -p dist
+          cp mod/build/libs/aurender-*.jar dist/
+          rm -f dist/*-sources.jar
+          ls -l dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: aurender
-          path: |
-            mod/build/libs/aurender-*.jar
-            !mod/build/libs/*-sources.jar
+          name: aurender-jar
+          path: dist/*.jar
           if-no-files-found: error

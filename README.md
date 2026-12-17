@@ -27,7 +27,8 @@ Status: early and in active development. It works, but things will change.
 - **Replays:** turn on **Replay buffer** in the settings and press the save-replay key (default **Page Up**) in a
   world to keep the last stretch of play (20 s by default, change it with Replay length) as a replay, like OBS's
   replay buffer. A sound tells you it was saved. The sound of the game, Discord, your mic and your PC is recorded
-  with it (PipeWire, Linux), so the replay has its audio.
+  with it, so the replay has its audio: on Linux through PipeWire, on Windows through a small helper (see
+  [Sound on Windows](#sound-on-windows)).
 - **Frame-accurate trim:** in the viewer, **I** and **O** set the in and out point, **,** and **.** step one output
   frame back or forward, **X** clears the trim and **L** loops it. Out points land on the end of the frame on
   screen, so the first and last frame of the video are exactly the frames you stopped on. The trim is saved next to
@@ -49,6 +50,19 @@ Aurender is tested on.
 1. Download `aurender-<version>.jar` (or build it, see below).
 2. Put it in your instance's `mods` folder, next to OneConfig and Fabric Language Kotlin.
 3. Start the game and open the OneConfig menu with Right Shift. Aurender is under **Mods → Utility**.
+
+## Sound on Windows
+
+On Windows Aurender records **only the game's own sound** by default, with Windows' per-program capture (the same API
+OBS's Application Audio Capture uses), so nothing else you play ends up in your videos. It needs **Windows 10 version
+2004 or newer**. A small helper, `aurender-audio.exe` (source in `mod/native/`), is bundled in the jar and unpacked to
+`aurender/bin/` the first time sound is recorded.
+
+- **Other programs on their own track:** Settings → Sound → *Other programs (Windows)*: list `.exe` names separated by
+  commas, for example `Discord.exe, Spotify.exe`. They are recorded on the second track (titled "Discord" in the
+  video), the game stays on the first one. Empty = only the game.
+- **Mic:** *Record mic* records your default microphone on the third track. Switch it off to record only the game.
+- The fourth track (Desktop) is silent on Windows.
 
 ## Where your files go
 

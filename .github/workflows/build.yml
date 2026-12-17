@@ -23,6 +23,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Windows sound helper (mod/native/aurender-audio.cpp), cross-compiled and put into the jar as a resource
+      - name: Build the Windows sound helper
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq g++-mingw-w64-x86-64-posix
+          x86_64-w64-mingw32-g++-posix -O2 -std=c++17 -static -static-libgcc -static-libstdc++ -Wall \
+            -o mod/src/main/resources/aurender-audio.exe mod/native/aurender-audio.cpp -lole32 -lmmdevapi -luuid
+          ls -l mod/src/main/resources/aurender-audio.exe
+
       - name: Build
         working-directory: mod
         run: |

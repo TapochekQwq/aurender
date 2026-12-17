@@ -106,6 +106,11 @@ public final class AurenderConfig extends Config {
     @Switch(title = "Record mic", category = SETTINGS, subcategory = SOUND)
     public static boolean recordMic = true;
 
+    @Text(title = "Other programs (Windows)", category = SETTINGS, subcategory = SOUND,
+            description = "On Windows the game's own sound is recorded by itself. To also record other programs on their own track, "
+                    + "list their .exe names, separated by commas (for example Discord.exe, Spotify.exe). Empty = only the game.")
+    public static String soundPrograms = "";
+
     // ---- Keys (saved by OneConfig, mirrored to Minecraft's Controls menu; only while no screen is open) -----------
 
     @Keybind(title = "Start recording", category = SETTINGS, subcategory = KEYS)
@@ -199,6 +204,7 @@ public final class AurenderConfig extends Config {
         saveOnChange("showIndicator");
         saveOnChange("recordSound");
         saveOnChange("recordMic");
+        saveOnChange("soundPrograms");
         saveOnChange("ffmpegPath");
         saveOnChange("cursorFile");
         saveOnChange("vaapiDevice");
@@ -236,6 +242,7 @@ public final class AurenderConfig extends Config {
             case "showIndicator": return showIndicator;
             case "recordSound": return recordSound;
             case "recordMic": return recordMic;
+            case "soundPrograms": return soundPrograms;
             case "ffmpegPath": return ffmpegPath;
             case "cursorFile": return cursorFile;
             case "vaapiDevice": return vaapiDevice;
@@ -289,6 +296,7 @@ public final class AurenderConfig extends Config {
         showIndicator = AurenderMod.showIndicator;
         recordSound = AurenderMod.recordSound;
         recordMic = AurenderMod.recordMic;
+        soundPrograms = AurenderMod.soundPrograms;
         ffmpegPath = AurenderMod.ffmpegPath;
         cursorFile = AurenderMod.cursorFile;
         vaapiDevice = AurenderMod.vaapiDevice;

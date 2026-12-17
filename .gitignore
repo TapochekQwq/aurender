@@ -2,3 +2,6 @@
 known-good/
 # Claude Code per-machine settings
 .claude/settings.local.json
+
+# built by CI / mod/native/build.sh, bundled in the jar
+mod/src/main/resources/aurender-audio.exe

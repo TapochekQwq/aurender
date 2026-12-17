@@ -7,8 +7,8 @@ import java.util.Locale;
  * Records the game's sound the whole time the {@link Recorder} streams (replay buffer on, or a recording running),
  * as four tracks ({@link SoundFiles#TRACKS}: Minecraft, Discord, Mic, Desktop), on the Recorder's own clock. A saved
  * recording or replay gets its stretch of it as a sound file next to it ({@link SoundFiles}), cut to the sample so its
- * time 0 is the recording's first frame. Linux records through PipeWire ({@link PipeWireSound}); other systems
- * record no sound yet ({@link #NONE}), behind this same interface.
+ * time 0 is the recording's first frame. Linux records through PipeWire ({@link PipeWireSound}), Windows through a small helper program
+ * ({@link WindowsSound}); other systems record no sound yet ({@link #NONE}), behind this same interface.
  *
  * <p>Never blocks the game thread: capture, packing and cuts run on their own threads.
  */
@@ -64,6 +64,9 @@ interface SoundCapture {
      */
     static SoundCapture start(long t0, File dir, String prefix, Problems problem) {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (os.contains("win")) {
+            return WindowsSound.start(t0, dir, prefix, problem);
+        }
         if (!os.contains("linux")) {
             Problems.unsupported(os);
             return NONE;

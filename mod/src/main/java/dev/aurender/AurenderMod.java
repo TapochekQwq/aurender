@@ -85,6 +85,8 @@ public final class AurenderMod implements ClientModInitializer {
     /** Recordings and replays get the game's sound (SoundCapture): four tracks, the mic one only with recordMic. */
     static boolean recordSound = true;
     static boolean recordMic = true;
+    /** Windows: programs (exe names, comma separated) whose sound goes on the second track, next to the game's own. */
+    static String soundPrograms = "";
     /** Render size; 0 = the game window's size. Set in the replay menu (presets or typed), kept in aurender.properties. */
     static int renderWidth, renderHeight;
 
@@ -559,6 +561,7 @@ public final class AurenderMod implements ClientModInitializer {
         vaapiDevice = p.getProperty("vaapiDevice", vaapiDevice);
         recordSound = bool(p, "recordSound", recordSound);
         recordMic = bool(p, "recordMic", recordMic);
+        soundPrograms = p.getProperty("soundPrograms", soundPrograms);
         // the OBS link of step 3b is gone (Aurender records the sound itself); its settings go from the file too
         for (String gone : new String[]{"obsEnabled", "obsPort", "obsPassword", "obsDriveRecordings"}) {
             p.remove(gone);
@@ -608,6 +611,7 @@ public final class AurenderMod implements ClientModInitializer {
         p.setProperty("vaapiDevice", vaapiDevice);
         p.setProperty("recordSound", Boolean.toString(recordSound));
         p.setProperty("recordMic", Boolean.toString(recordMic));
+        p.setProperty("soundPrograms", soundPrograms);
         p.setProperty("renderWidth", Integer.toString(renderWidth));
         p.setProperty("renderHeight", Integer.toString(renderHeight));
         p.setProperty("encoderArgs", encoderArgs);
@@ -705,6 +709,10 @@ public final class AurenderMod implements ClientModInitializer {
             case "recordMic":
                 recordMic = bool(given, key, recordMic);
                 applied = Boolean.toString(recordMic);
+                break;
+            case "soundPrograms":
+                soundPrograms = given.getProperty(key);
+                applied = soundPrograms;
                 break;
             case "hideHud":
             case "hideHand":

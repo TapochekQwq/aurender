@@ -49,6 +49,22 @@ final class Recording {
     final java.util.HashMap<String, java.util.ArrayList<ParticleState.Rec>> particles =
             new java.util.HashMap<String, java.util.ArrayList<ParticleState.Rec>>();
 
+    /** An event another mod put in the recording (AurenderApi), at recording time {@code t}. */
+    static final class Custom {
+        final long t;
+        final String channel;
+        final byte[] data;
+
+        Custom(long t, String channel, byte[] data) {
+            this.t = t;
+            this.channel = channel;
+            this.data = data;
+        }
+    }
+
+    /** Events from other mods, oldest first. */
+    final List<Custom> customs = new ArrayList<Custom>();
+
     final List<Pkt> packets = new ArrayList<Pkt>();
     final TreeMap<Integer, PlayerState> ticks = new TreeMap<Integer, PlayerState>();
     /** Wall-clock time at which each client tick started in the live game. */
@@ -100,6 +116,11 @@ final class Recording {
         } finally {
             in.close();
         }
+        java.util.Collections.sort(r.customs, new java.util.Comparator<Custom>() {
+            public int compare(Custom a, Custom b) {
+                return a.t < b.t ? -1 : a.t > b.t ? 1 : 0;
+            }
+        });
         r.computeApplied();
         r.keepPristine();
         r.look.finish();
@@ -207,6 +228,14 @@ final class Recording {
                         settings.add(t, SettingsTrack.read(d));
                         break;
                     }
+                    case Recorder.REC_CUSTOM: {
+                        long t = d.readLong();
+                        String channel = d.readUTF();
+                        byte[] data = new byte[d.readInt()];
+                        d.readFully(data);
+                        customs.add(new Custom(t, channel, data));
+                        break;
+                    }
                     case Recorder.REC_JOIN:
                         joinTick = d.readInt();
                         break;
@@ -261,6 +290,28 @@ final class Recording {
                 applied = frameApplied[k - 1];
             }
             frameApplied[k] = applied;
+        }
+    }
+
+    /** Events of {@code channel} that started at most {@code windowNs} before recording time {@code t}, newest first. */
+    void customAt(String channel, long t, long windowNs, java.util.function.BiConsumer<Long, byte[]> visitor) {
+        int lo = 0, hi = customs.size();
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (customs.get(mid).t <= t) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        for (int i = lo - 1; i >= 0; i--) {
+            Custom c = customs.get(i);
+            if (t - c.t > windowNs) {
+                break;
+            }
+            if (c.channel.equals(channel)) {
+                visitor.accept(t - c.t, c.data);
+            }
         }
     }
 

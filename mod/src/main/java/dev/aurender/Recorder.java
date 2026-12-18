@@ -51,7 +51,9 @@ final class Recorder {
      */
     static final int VERSION = 20;
     static final int REC_PACKET = 1, REC_TICK = 2, REC_FRAME = 3, REC_JOIN = 4, REC_TICKSTART = 5, REC_PARTICLE = 6, REC_EMITTER = 7,
-            REC_LOOK = 8, REC_INPUT = 9, REC_SCREEN = 10, REC_MOUSE = 11, REC_SETTINGS = 12;
+            REC_LOOK = 8, REC_INPUT = 9, REC_SCREEN = 10, REC_MOUSE = 11, REC_SETTINGS = 12,
+            /** Events other mods put in the recording through AurenderApi. Older readers skip records they do not know. */
+            REC_CUSTOM = 13;
     /** Only in the take store, never in a file: the header values (player, settings). */
     private static final int REC_HEADER = 100;
     private static final long SEGMENT_NS = 5_000_000_000L;
@@ -940,6 +942,24 @@ final class Recorder {
 
     private long now() {
         return System.nanoTime() - t0;
+    }
+
+    /** An event from another mod (AurenderApi.record), stamped with the clock of this take. */
+    void emitCustom(final String channel, final byte[] data) {
+        final long t = now();
+        emit(REC_CUSTOM, false, new Body() {
+            public void write(DataOutputStream d) throws IOException {
+                d.writeLong(t);
+                d.writeUTF(channel);
+                d.writeInt(data.length);
+                d.write(data);
+            }
+        });
+    }
+
+    /** True while records are being written to a take. */
+    boolean isStreaming() {
+        return streaming;
     }
 
     /** The clock of this connection's recordings (ns, the frame times in its files), or -1 when not connected. */

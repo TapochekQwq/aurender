@@ -247,6 +247,7 @@ public final class AurenderMod implements ClientModInitializer {
             RenderServer.tick();
             runQueued();
             Minecraft mc = Minecraft.getMinecraft();
+            mainMenuKey(mc);
             if (mc.effectRenderer != null && !(mc.effectRenderer instanceof DeterministicEffectRenderer)) {
                 if (mc.effectRenderer.getClass() == EffectRenderer.class) {
                     mc.effectRenderer = new DeterministicEffectRenderer(mc.theWorld, mc.getTextureManager());
@@ -261,6 +262,22 @@ public final class AurenderMod implements ClientModInitializer {
             }
         } catch (Throwable t) {
             problem("onClientTickEnd", t);
+        }
+    }
+
+    private static boolean menuKeyWasDown;
+
+    /** In the game's main menu, the client menu key (Right Shift) opens the OneConfig menu. */
+    private static void mainMenuKey(Minecraft mc) {
+        boolean down = mc.currentScreen instanceof net.minecraft.client.gui.GuiMainMenu && Keyboard.isKeyDown(clientMenuKey);
+        boolean pressed = down && !menuKeyWasDown;
+        menuKeyWasDown = down;
+        if (pressed) {
+            try {
+                org.polyfrost.oneconfig.api.ui.v1.OneConfigUI.open();
+            } catch (Throwable t) {
+                problem("main menu key", t);
+            }
         }
     }
 

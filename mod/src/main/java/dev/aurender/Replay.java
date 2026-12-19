@@ -172,6 +172,20 @@ final class Replay {
     }
 
     /** The recorded time of the frame being drawn (ns), -1 before the first. */
+    /** True once frames of this replay are being drawn. */
+    boolean isShowingFrames() {
+        return running && !finished && shownT >= 0;
+    }
+
+    /** Events other mods recorded (AurenderApi) that started at most {@code windowNs} before the frame on screen. */
+    void customEvents(String channel, long windowNs, java.util.function.BiConsumer<Long, byte[]> visitor) {
+        long t = shownT;
+        if (!running || finished || t < 0) {
+            return;
+        }
+        rec.customAt(channel, t, windowNs, visitor);
+    }
+
     long shownT() {
         return shownT;
     }

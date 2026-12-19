@@ -64,6 +64,23 @@ OBS's Application Audio Capture uses), so nothing else you play ends up in your 
 - **Mic:** *Record mic* records your default microphone on the third track. Switch it off to record only the game.
 - The fourth track (Desktop) is silent on Windows.
 
+## For other mods: drawing your own things in recordings
+
+Anything a mod draws on top of the game from its own state (an arrow, a marker) is not in the recording, because
+Aurender records what the server sent, not what a mod drew. `dev.aurender.AurenderApi` lets such a mod put its own
+events in the file and draw them again when the recording is watched or rendered. It uses only JDK types, so it
+can be called with method handles and needs no Aurender jar to build:
+
+- `recording()`: true while a recording is being written.
+- `record(channel, bytes)`: puts an event in the recording, stamped with the recording's clock.
+- `replaying()`: true while a recording is watched or rendered.
+- `replayEvents(channel, windowNs, (ageNs, bytes) -> ...)`: for the frame being drawn, every event of the channel
+  that started within `windowNs`. The age follows the recording's clock, so it is right at any frame rate, while
+  paused and after a jump. Call it from the mod's own 3D render hook: Aurender replays the game with its normal
+  renderer, so that hook runs for replayed frames too.
+
+Files with such events still load in Aurender versions that do not know them (they skip the records).
+
 ## Where your files go
 
 Recordings and videos are kept in the game folder:
